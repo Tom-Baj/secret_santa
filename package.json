@@ -9,5 +9,8 @@
     "dev": "node minuit.cjs --dev",
     "build": "vite build",
     "test": "node --test tests/*.test.cjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
   }
 }

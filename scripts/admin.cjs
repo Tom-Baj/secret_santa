@@ -1,0 +1,7 @@
+const {randomBytes,createHash}=require('node:crypto')
+const key=randomBytes(32).toString('hex')
+const digest=createHash('sha256').update(key).digest('hex')
+const url=new URL(process.argv[2])
+if(url.protocol!=='https:')throw Error('Adresse HTTPS attendue')
+console.log('MINUIT_ADMIN_HASH='+digest)
+console.log('Lien privé de Tom à conserver hors du dépôt : '+url.origin+'/#'+key)
