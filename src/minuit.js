@@ -50,7 +50,8 @@ function render() {
       `<h2>Ton enveloppe se prépare</h2><p>Ta présence est confirmée. Tom te préviendra après le tirage.</p>${button('refresh','Actualiser')}`
     content = `<div class="tirage">${image(!!result)}<section>${action}${summary}</section></div>`
   }
-  app.innerHTML = `<p class="eyebrow">Secret Santa</p><h1>${escape(party.title)}</h1>${content}`
+  document.title = party.title + ' · Secret Santa'
+  app.innerHTML = `<h1>${escape(party.title)}</h1>${content}`
   nav.innerHTML = me.joined ? [['home','Mon tirage'],['group',admin?'Ma soirée':'Invités'],['list','Ma liste']].map(([id,label])=>
     `<button data-action="${id}" ${view===id?'aria-current="page"':''}>${label}</button>`).join(''):''
   app.focus({preventScroll:true})

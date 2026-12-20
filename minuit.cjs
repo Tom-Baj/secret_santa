@@ -35,7 +35,7 @@ function createApp(file = ':memory:') {
     CREATE TABLE IF NOT EXISTS party (
       id INTEGER PRIMARY KEY CHECK(id=1), title TEXT, day TEXT, budget INTEGER, locked INTEGER DEFAULT 0
     );
-    INSERT OR IGNORE INTO party VALUES(1,'Noël entre potes','2027-01-09',20,0);
+    INSERT OR IGNORE INTO party VALUES(1,'Christmas Girl','2027-01-09',20,0);
   `)
   const run = (sql,...args) => db.prepare(sql).run(...args)
   const one = (sql,...args) => db.prepare(sql).get(...args)
@@ -162,7 +162,7 @@ async function start(){
     app.close()
   } else {
     if(app.initial)console.log('Lien privé de Tom à conserver : '+base+'/#'+app.initial)
-    app.server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log('Minuit · '+base))
+    app.server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log('Secret Santa · '+base))
   }
 }
 

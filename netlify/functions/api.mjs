@@ -11,7 +11,7 @@ function check(ok,message,status=400){
 
 function initial(){
   return {
-    party:{title:'Noël entre potes',day:'2027-01-09',budget:20,locked:false},
+    party:{title:'Christmas Girl',day:'2027-01-09',budget:20,locked:false},
     guests:[{id:1,name:'Tom',joined:true,wishes:''}], next:2
   }
 }
@@ -35,7 +35,7 @@ function assign(guests){
 export async function handle(request,store,adminHash){
   try{
     check(request.method==='POST','Méthode refusée.',405)
-    check(/^[a-f0-9]{64}$/.test(adminHash||''),'Minuit attend sa configuration.',503)
+    check(/^[a-f0-9]{64}$/.test(adminHash||''),'La soirée attend sa configuration.',503)
     const key=request.headers.get('authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
     check(key,'Demande ton lien personnel à Tom.',401)
     const body=await request.text()
