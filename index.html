@@ -1,28 +1,27 @@
 <!doctype html>
-<html lang="en">
-   <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Secret Santa</title>
-   </head>
-   <body>
-      <header>
-         <h1>Secret Santa</h1>
-      </header>
-      <main>
-         <div>
-            <div>
-               <div>MA SOIRÉE</div>
-               <div>Noël entre potes</div>
-            </div>
-            <div><img src="" alt="envelope" /></div>
-         </div>
-         <div></div>
-         <div></div>
-         <div></div>
-      </main>
-      <footer>
-         <p>&copy; 2024 Secret Santa</p>
-      </footer>
-   </body>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#041c10">
+    <title>Minuit · Secret Santa</title>
+    <link rel="stylesheet" href="/src/styles/main.scss">
+    <script type="module" src="/src/minuit.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <button data-action="home" aria-label="Retour au tirage">←</button>
+      <p class="brand">Minuit <span>✦</span></p>
+      <button data-action="help" aria-label="Aide">?</button>
+    </header>
+    <main id="app" tabindex="-1"><p>Ouverture de Minuit…</p></main>
+    <p id="status" role="status"></p>
+    <footer><nav aria-label="Ma soirée"></nav></footer>
+    <dialog>
+      <h2>Un secret bien gardé</h2>
+      <p>Ton lien personnel donne accès à ton enveloppe. Garde-le pour toi. Si tu le perds, demande à Tom de le remplacer.</p>
+      <p>Confirme ta présence, puis ajoute tes idées dans Ma liste. Une fois le tirage lancé, tu pourras retrouver ton résultat ici.</p>
+      <form method="dialog"><button class="button">Compris</button></form>
+    </dialog>
+  </body>
 </html>

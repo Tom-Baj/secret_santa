@@ -1,0 +1,44 @@
+$gold:#f0d18b;
+$ivory:#fff4da;
+$pine:#041c10;
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 30%,#103422,transparent 70%),$pine;color:$ivory;font:16px/1.5 Arial,sans-serif;display:flex;flex-direction:column;text-align:center;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer;color:$gold}
+button{border:none;background:none;min-height:44px}
+button:hover,summary:hover{color:white}
+:focus-visible{outline:2px solid $gold;outline-offset:3px}
+main:focus{outline:none}
+.site-header,main,footer{width:min(100% - 44px,1200px);margin-inline:auto}
+.site-header,nav,.infos,li{display:flex;align-items:center;justify-content:space-between}
+.site-header{height:clamp(72px,9vw,100px);button{width:44px;font:30px Georgia;color:$ivory}button:last-child{border:1px solid;border-radius:100%;width:36px;min-height:36px;font-size:23px;margin-right:8px}}
+.brand{font:italic clamp(27px,3.5vw,46px) Georgia;margin:0;span{font-size:.65em;color:$gold}}
+.eyebrow{letter-spacing:.42em;text-transform:uppercase;color:$gold;font-size:clamp(12px,1.4vw,18px);margin:12px 0 4px}
+h1,h2,strong{font:normal clamp(35px,5vw,65px)/1.08 Georgia;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h2{font-size:clamp(29px,3.5vw,46px);margin:8px auto 24px;max-width:20ch}
+strong{color:$gold}
+h3{font:24px Georgia;margin-bottom:0}
+main{flex:1}
+.tirage{display:grid;align-items:center;gap:12px;margin:12px auto 22px;section{max-width:558px;width:100%;margin:auto;min-width:0}}
+.tirage__enveloppe{width:100%;max-height:36vh;object-fit:contain;mask-image:radial-gradient(ellipse,#000 61%,transparent 75%)}
+.button{background:linear-gradient(110deg,#e9c681,#fce8b9 45%,#ebc784);color:#081d13;border-radius:12px;width:100%;padding:14px;font-weight:bold;text-transform:uppercase;font-size:clamp(14px,1.4vw,19px);min-height:56px;box-shadow:0 6px 20px #0003;&:hover{color:$pine;filter:brightness(1.07)}}
+.caption,small,#status{font-size:14px;color:#ced9ca}
+.infos{border-top:1px solid #b79f6c;margin:24px 0 8px;padding:18px 4px 0;font-size:clamp(15px,1.6vw,21px)}
+time:first-letter{text-transform:uppercase}
+nav:not(:empty){border-top:1px solid #476451;padding:10px 0 max(12px,env(safe-area-inset-bottom));max-width:558px;margin:auto;button{flex:1;font-size:15px;color:#ced9ca}button[aria-current]{color:$gold;font-weight:bold;&:before{content:'✦';display:block}}}
+.panel,dialog{max-width:550px;margin:32px auto}
+dialog{background:#092819;color:$ivory;padding:32px;border:1px solid #b79f6c;border-radius:18px;width:90%;margin:auto;&::backdrop{background:#000b}}
+ul{list-style:none;padding:0}
+li{gap:12px;border-bottom:1px solid #476451;padding:12px 0;text-align:left;div{flex:1}small{display:block}button{font-size:14px}}
+.seal{display:grid;place-items:center;background:radial-gradient(#9b332a,#500c0c);border:3px double #b35c43;border-radius:50%;width:42px;height:42px;font:italic 24px Georgia}
+label{display:block;text-align:left;margin-bottom:14px}
+input,textarea{display:block;width:100%;background:#041c10aa;border:1px solid #75907e;padding:12px;border-radius:9px;margin-top:6px;color-scheme:dark}
+details,form{margin:22px 0}
+.invite{background:#183d2d;border:1px solid $gold;border-radius:12px;padding:16px;small{display:block;margin-top:8px}}
+.wishes{white-space:pre-wrap}
+#status{margin:8px auto;color:$gold;max-width:90%}
+@media(min-width:850px){
+  .tirage{grid-template-columns:1fr 1fr;gap:4vw;margin-top:5vh}
+  .tirage__enveloppe{max-height:55vh}
+  .tirage .button{min-height:74px}
+}
