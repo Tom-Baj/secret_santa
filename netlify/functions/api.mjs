@@ -16,14 +16,17 @@ function initial(){
   }
 }
 
-function assign(guests){
+function assign(guests, excluded){
+  check(!excluded || guests.length>=4,'Il faut au moins quatre personnes pour exclure un duo.')
+  const allowed=(id,i)=>id!==guests[i].id &&
+    !(excluded?.includes(id) && excluded.includes(guests[i].id))
   for(let n=0;n<100;n++){
     const order=guests.map(g=>g.id)
     for(let i=order.length-1;i>0;i--){
       const j=randomInt(i+1)
       ;[order[i],order[j]]=[order[j],order[i]]
     }
-    if(order.every((id,i)=>id!==guests[i].id)){
+    if(order.every(allowed)){
       guests.forEach((g,i)=>{g.target=order[i]})
       return
     }
@@ -68,7 +71,10 @@ export async function handle(request,store,adminHash){
       if(op==='renew'||op==='remove'){
         const index=guests.findIndex(g=>g.id===id)
         check(index>0,'Invité introuvable.')
-        if(op==='remove')guests.splice(index,1)
+        if(op==='remove'){
+          guests.splice(index,1)
+          if(record.excluded?.includes(id))delete record.excluded
+        }
         else {link=token();guests[index].credential=hash(link)}
       }else if(op==='add'){
         const name=typeof data.name==='string' && data.name.trim().normalize()
@@ -82,10 +88,21 @@ export async function handle(request,store,adminHash){
           typeof day==='string' && /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day)) &&
           new Date(day).toISOString().startsWith(day) && Number.isInteger(budget) && budget>0 && budget<=9999,'Vérifie les informations.')
         Object.assign(party,{title:title.trim(),day,budget})
+      }else if(op==='exclude'){
+        if(data.pair===null)delete record.excluded
+        else {
+          check(Array.isArray(data.pair) && data.pair.length===2 &&
+            data.pair[0]!==data.pair[1] && data.pair.every(id=>guests.some(g=>g.id===id)),
+            'Sélectionne deux participants différents.')
+          check(guests.length>=4,'Ajoute au moins quatre personnes pour exclure un duo.')
+          record.excluded=data.pair
+        }
       }else if(op==='draw'){
         check(guests.length>=2 && guests.every(g=>g.joined) &&
           JSON.stringify(data.ids)===JSON.stringify(guests.map(g=>g.id)),'Actualise les participants avant de confirmer.',409)
-        assign(guests)
+        check(JSON.stringify(data.pair??null)===JSON.stringify(record.excluded??null),
+          'L’exclusion a changé. Actualise avant de confirmer.',409)
+        assign(guests,record.excluded)
         party.locked=true
       }else check(false,'Action inconnue.')
     }
@@ -97,7 +114,7 @@ export async function handle(request,store,adminHash){
     }
     const {name,joined,wishes}=me
     const members=joined?guests.map(({id,name,joined})=>({id,name,joined})):[]
-    return reply({party,me:{name,joined,wishes},admin,members,result,link})
+    return reply({party,me:{name,joined,wishes},admin,members,result,link,excluded:admin?record.excluded:undefined})
   }catch(error){
     return reply({error:error.status?error.message:'Service indisponible. Réessaie dans un instant.'},error.status||503)
   }

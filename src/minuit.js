@@ -20,7 +20,17 @@ function render() {
   if (!me.joined) {
     content = panel(`<h2>Bienvenue, ${escape(me.name)}</h2><p>Tom t’invite à son Secret Santa.</p>${summary}${button('join','Je participe')}`)
   } else if (view==='group') {
-    const ready = members.length>=2 && members.every(m=>m.joined)
+    const pair = state.excluded
+    const options = members.map(m=>`<option value="${m.id}">${escape(m.name)}</option>`).join('')
+    const exclusion = !admin || party.locked ? '' : pair
+      ? `<div class="invite"><h3>Exclusion privée</h3><p>${pair.map(id=>escape(members.find(m=>m.id===id).name)).join(' ↔ ')}</p>
+         <small>Ces deux personnes ne peuvent pas se tirer l’une l’autre.</small>
+         <button data-action="clearPair">Retirer l’exclusion</button></div>`
+      : members.length>=4 ? `<details><summary>Exclure un duo</summary><form id="exclude">
+        <label>Première personne <select name="first">${options}</select></label>
+        <label>Deuxième personne <select name="second" required><option value="">Choisir</option>${options}</select></label>
+        <button class="button">Exclure dans les deux sens</button></form></details>` : ''
+    const ready = (!pair || members.length>=4) && members.length>=2 && members.every(m=>m.joined)
     const roster = members.map(m=>`<li><span class="seal">${escape(m.name[0])}</span>
       <div>${escape(m.name)}<small>${m.joined?'Confirmé':'En attente'}</small></div>
       ${admin && m.id!==1?`<button data-renew="${m.id}">Nouveau lien</button>
@@ -28,7 +38,7 @@ function render() {
     const invitation = link?`<div class="invite"><label>Lien personnel à transmettre en privé<input readonly id="url" value="${escape(location.origin)}/#${link}"></label>${button('copy','Copier le lien')}<small>Copie-le avant de quitter cette vue.</small></div>`:''
     content = panel(`<h2>${admin?'Ma soirée':'Invités'}</h2>${summary}${invitation}
       <p>${members.filter(m=>m.joined).length} sur ${members.length} ont confirmé</p>
-      <ul>${roster}</ul>
+      <ul>${roster}</ul>${exclusion}
       ${admin&&!party.locked?`
       <form id="add"><label>Prénom de ton ami<input name="name" maxlength="40" required placeholder="Ex. Lou B."></label><button class="button">Créer son invitation</button></form>
       <details><summary>Modifier la soirée</summary><form id="settings">
@@ -36,7 +46,7 @@ function render() {
       <label>Date<input type="date" name="day" value="${party.day}" required></label>
       <label>Budget en euros<input name="budget" type="number" min="1" max="9999" value="${party.budget}" required></label>
       <button class="button">Enregistrer</button></form></details>
-      ${ready?button('draw','Lancer le tirage'):'<p>Il faut au moins deux personnes et toutes les confirmations.</p>'}`:''}
+      ${ready?button('draw','Lancer le tirage'):pair && members.length<4?'<p>Il faut quatre personnes pour exclure un duo.</p>':'<p>Il faut au moins deux personnes et toutes les confirmations.</p>'}`:''}
       ${party.locked?button('home','Mon tirage'):button('refresh','Actualiser')}`)
   } else if (view==='list') {
     content = panel(`<h2>Mes idées cadeaux</h2><p>Budget de ${party.budget} € · Ta liste sera visible par la personne qui te tire au sort.</p>
@@ -85,6 +95,7 @@ document.addEventListener('submit',e=>{
   e.preventDefault()
   const data=Object.fromEntries(new FormData(e.target))
   if(data.budget)data.budget=Number(data.budget)
+  if(e.target.id==='exclude')return request('exclude',{pair:[Number(data.first),Number(data.second)]})
   request(e.target.id,data)
 })
 document.addEventListener('click',async e=>{
@@ -98,13 +109,14 @@ document.addEventListener('click',async e=>{
     catch{input.select();status.textContent='Copie le texte sélectionné.'}
     return
   }
+  if(action==='clearPair' && confirm('Autoriser à nouveau ce duo ?'))return request('exclude',{pair:null})
   if(renew||remove){
     const id=Number(renew||remove)
     const name=state.members.find(m=>m.id===id).name
     if(confirm(renew?'Remplacer le lien de '+name+' ? Son ancien lien sera désactivé.':'Retirer '+name+' de la soirée ?'))request(renew?'renew':'remove',{id})
   }
   if(action==='draw' && confirm('Tirage définitif pour '+state.members.map(m=>m.name).join(', ')+' ? La liste sera verrouillée.'))
-    request('draw',{ids:state.members.map(m=>m.id)},'home')
+    request('draw',{ids:state.members.map(m=>m.id),pair:state.excluded},'home')
   if(['home','group','list','refresh'].includes(action)){
     if(state){delete state.result;delete state.link;view=action==='refresh'?view:action;render()}
     request('state')
